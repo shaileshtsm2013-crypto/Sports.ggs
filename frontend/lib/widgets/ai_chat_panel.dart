@@ -6,7 +6,9 @@ import '../services/analysis_provider.dart';
 /// Collapsible AI Rules Chatbot side panel with Gemini / offline badge,
 /// sport context pill, copy-on-long-press, and animated typing indicator.
 class AIChatPanel extends StatefulWidget {
-  const AIChatPanel({Key? key}) : super(key: key);
+  final double? width;
+
+  const AIChatPanel({Key? key, this.width}) : super(key: key);
 
   @override
   State<AIChatPanel> createState() => _AIChatPanelState();
@@ -189,53 +191,52 @@ class _AIChatPanelState extends State<AIChatPanel>
         provider.selectedSport.toUpperCase();
 
     return Container(
-      width: 340,
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E293B),
-        border: Border(left: BorderSide(color: Color(0xFF334155), width: 1)),
+      width: widget.width,
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E293B),
+        border: widget.width != null
+            ? const Border(left: BorderSide(color: Color(0xFF334155), width: 1))
+            : const Border(top: BorderSide(color: Color(0xFF334155), width: 1)),
       ),
       child: Column(
         children: [
           // ── Header ──────────────────────────────────────────────
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             color: const Color(0xFF0F172A),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.psychology,
-                        color: Color(0xFF06B6D4), size: 18),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'Rules & AI Assistant',
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-                    const Spacer(),
-                    _buildProviderBadge(provider.aiProvider),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                // Sport context pill
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0284C7).withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                        color: const Color(0xFF0284C7).withOpacity(0.4)),
-                  ),
+                const Icon(Icons.psychology, color: Color(0xFF06B6D4), size: 18),
+                const SizedBox(width: 6),
+                const Flexible(
                   child: Text(
-                    sportLabel,
-                    style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF38BDF8),
-                        fontWeight: FontWeight.w500),
+                    'Rules & AI Assistant',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0284C7).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF0284C7).withOpacity(0.4)),
+                    ),
+                    child: Text(
+                      sportLabel,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF38BDF8),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                _buildProviderBadge(provider.aiProvider),
               ],
             ),
           ),
@@ -271,39 +272,41 @@ class _AIChatPanelState extends State<AIChatPanel>
 
           // ── Input bar ────────────────────────────────────────────
           Container(
-            padding: const EdgeInsets.all(8),
             color: const Color(0xFF0F172A),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: InputDecoration(
-                      hintText: 'Ask about ${provider.selectedSport} rules...',
-                      hintStyle: const TextStyle(
-                          color: Color(0xFF64748B), fontSize: 12),
-                      isDense: true,
-                      filled: true,
-                      fillColor: const Color(0xFF1E293B),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(6),
-                        borderSide: BorderSide.none,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        style: const TextStyle(fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: 'Ask about ${provider.selectedSport} rules...',
+                          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                          isDense: true,
+                          filled: true,
+                          fillColor: const Color(0xFF1E293B),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        ),
+                        onSubmitted: (_) => _sendMessage(),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
                     ),
-                    onSubmitted: (_) => _sendMessage(),
-                  ),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      icon: const Icon(Icons.send, color: Color(0xFF06B6D4), size: 18),
+                      onPressed: provider.isChatLoading ? null : _sendMessage,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                IconButton(
-                  icon: const Icon(Icons.send,
-                      color: Color(0xFF06B6D4), size: 18),
-                  onPressed: provider.isChatLoading ? null : _sendMessage,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
+              ),
             ),
           ),
         ],

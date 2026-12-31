@@ -2,32 +2,50 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../constants/app_constants.dart';
 
-/// Base HTTP client wrapper with error handling and JSON parsing
+/// Base HTTP client wrapper with dynamic base URL, timeouts, error handling, and JSON parsing.
 class ApiClient {
-  final String baseUrl;
+  final String? _overrideBaseUrl;
+  final Duration timeout;
 
-  ApiClient({this.baseUrl = AppConstants.baseApiUrl});
+  ApiClient({
+    String? baseUrl,
+    this.timeout = const Duration(seconds: 4),
+  }) : _overrideBaseUrl = baseUrl;
 
-  Future<dynamic> get(String endpoint) async {
+  String get baseUrl => _overrideBaseUrl ?? AppConstants.apiBaseUrl;
+
+  Future<dynamic> get(String endpoint, {Duration? customTimeout}) async {
     final uri = Uri.parse('$baseUrl$endpoint');
-    final response = await http.get(uri);
+    final response = await http.get(uri).timeout(customTimeout ?? timeout);
     return _handleResponse(response);
   }
 
-  Future<dynamic> post(String endpoint, {Map<String, dynamic>? body}) async {
+  Future<dynamic> post(String endpoint, {Map<String, dynamic>? body, Duration? customTimeout}) async {
     final uri = Uri.parse('$baseUrl$endpoint');
-    final response = await http.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: body != null ? jsonEncode(body) : null,
-    );
+    final response = await http
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: body != null ? jsonEncode(body) : null,
+        )
+        .timeout(customTimeout ?? timeout);
     return _handleResponse(response);
   }
 
-  Future<dynamic> delete(String endpoint) async {
+  Future<dynamic> delete(String endpoint, {Duration? customTimeout}) async {
     final uri = Uri.parse('$baseUrl$endpoint');
-    final response = await http.delete(uri);
+    final response = await http.delete(uri).timeout(customTimeout ?? timeout);
     return _handleResponse(response);
+  }
+
+  Future<bool> pingRoot({Duration customTimeout = const Duration(seconds: 2)}) async {
+    try {
+      final uri = Uri.parse('${AppConstants.serverOrigin}/');
+      final response = await http.get(uri).timeout(customTimeout);
+      return response.statusCode >= 200 && response.statusCode < 500;
+    } catch (_) {
+      return false;
+    }
   }
 
   dynamic _handleResponse(http.Response response) {

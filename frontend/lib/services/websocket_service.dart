@@ -16,7 +16,7 @@ class WebSocketService {
 
   void connect({String? url}) {
     disconnect();
-    final targetUrl = url ?? AppConstants.baseWsUrl;
+    final targetUrl = url ?? AppConstants.wsLiveUrl;
 
     try {
       _channel = WebSocketChannel.connect(Uri.parse(targetUrl));

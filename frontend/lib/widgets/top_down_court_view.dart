@@ -15,7 +15,6 @@ class TopDownCourtView extends StatefulWidget {
 class _TopDownCourtViewState extends State<TopDownCourtView> {
   final ApiService _apiService = ApiService();
   String? _imageBase64;
-  bool _isLoading = false;
 
   @override
   void initState() {
