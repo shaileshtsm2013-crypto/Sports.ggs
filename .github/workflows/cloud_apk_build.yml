@@ -42,7 +42,6 @@ jobs:
           channel: stable
           flutter-version: '3.35.7'
           cache: true
-          cache-dependency-path: frontend/pubspec.lock
 
       # 4. Display environment versions
       - name: Check Flutter and Java
